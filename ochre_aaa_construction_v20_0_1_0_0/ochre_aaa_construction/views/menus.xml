@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <menuitem id="menu_root" name="Road Works" web_icon="ochre_aaa_construction,static/description/icon.png" sequence="5"
+              action="action_road_dashboard"
+              groups="group_site,group_store,group_acc,group_support,group_director"/>
+    <menuitem id="menu_desk" name="Site Cost Desk" parent="menu_root" action="action_road_dashboard" sequence="1"/>
+
+    <menuitem id="menu_sites" name="Sites" parent="menu_root" sequence="10"/>
+    <menuitem id="menu_site" name="Sites" parent="menu_sites" action="action_road_site" sequence="1"/>
+    <menuitem id="menu_tender" name="Tenders" parent="menu_sites" action="action_road_tender" sequence="5" groups="group_pm,group_acc,group_support"/>
+
+    <menuitem id="menu_parties" name="Parties" parent="menu_root" sequence="20"/>
+    <menuitem id="menu_contract" name="Work Orders" parent="menu_parties" action="action_road_contract" sequence="1"/>
+    <menuitem id="menu_bill" name="Subcontractor Bills" parent="menu_parties" action="action_road_bill" sequence="5" groups="group_site,group_acc,group_support"/>
+    <menuitem id="menu_advance" name="Advances and Payments" parent="menu_parties" action="action_road_advance" sequence="10" groups="group_site,group_acc,group_support"/>
+    <menuitem id="menu_party" name="Parties" parent="menu_parties" action="action_road_party" sequence="20" groups="group_pm,group_acc,group_support"/>
+
+    <menuitem id="menu_daily" name="Daily at Site" parent="menu_root" sequence="30"/>
+    <menuitem id="menu_diesel" name="Diesel and Machine Log" parent="menu_daily" action="action_road_diesel" sequence="1"/>
+    <menuitem id="menu_labour" name="Labour Muster" parent="menu_daily" action="action_road_labour" sequence="5"/>
+    <menuitem id="menu_measurement" name="Measurement Book" parent="menu_daily" action="action_road_measurement" sequence="10" groups="group_site,group_acc,group_support"/>
+    <menuitem id="menu_material" name="Material to Site" parent="menu_daily" action="action_road_material" sequence="15"/>
+
+    <menuitem id="menu_config" name="Configuration" parent="menu_root" sequence="90" groups="group_pm,group_store,group_support"/>
+    <menuitem id="menu_machine" name="Machines" parent="menu_config" action="action_road_machine" sequence="1"/>
+    <menuitem id="menu_work_type" name="Work Types" parent="menu_config" action="action_road_work_type" sequence="5"/>
+    <menuitem id="menu_override" name="Director Overrides" parent="menu_config" action="action_road_override" sequence="10" groups="group_pm,group_acc,group_support"/>
+    <menuitem id="menu_users" name="Users and Roles" parent="menu_config" action="action_road_users" sequence="20" groups="group_director"/>
+    <menuitem id="menu_access" name="Give Access" parent="menu_config" action="action_road_access" sequence="21" groups="group_director"/>
+    <menuitem id="menu_settings" name="Settings" parent="menu_config" action="action_road_settings" sequence="30" groups="group_director"/>
+    <menuitem id="menu_demo" name="Demo Data" parent="menu_config" action="action_road_demo" sequence="99" groups="group_director"/>
+</odoo>

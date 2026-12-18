@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+    <record id="param_contract_approval_limit" model="ir.config_parameter"><field name="key">ochre_aaa.contract_approval_limit</field><field name="value">5000000</field></record>
+    <record id="param_bill_approval_limit" model="ir.config_parameter"><field name="key">ochre_aaa.bill_approval_limit</field><field name="value">20000000</field></record>
+    <record id="param_advance_limit_pct" model="ir.config_parameter"><field name="key">ochre_aaa.advance_limit_pct</field><field name="value">10</field></record>
+    <record id="param_advance_recovery_pct" model="ir.config_parameter"><field name="key">ochre_aaa.advance_recovery_pct</field><field name="value">25</field></record>
+    <record id="param_retention_pct" model="ir.config_parameter"><field name="key">ochre_aaa.retention_pct</field><field name="value">5</field></record>
+    <record id="param_tds_pct" model="ir.config_parameter"><field name="key">ochre_aaa.tds_pct</field><field name="value">1</field></record>
+    <record id="param_diesel_rate" model="ir.config_parameter"><field name="key">ochre_aaa.diesel_rate</field><field name="value">89.5</field></record>
+    <record id="param_diesel_tolerance_pct" model="ir.config_parameter"><field name="key">ochre_aaa.diesel_tolerance_pct</field><field name="value">20</field></record>
+    <record id="param_labour_tolerance_pct" model="ir.config_parameter"><field name="key">ochre_aaa.labour_tolerance_pct</field><field name="value">5</field></record>
+    <record id="param_bill_variance_tolerance" model="ir.config_parameter"><field name="key">ochre_aaa.bill_variance_tolerance</field><field name="value">1000</field></record>
+    <record id="param_cash_limit" model="ir.config_parameter"><field name="key">ochre_aaa.cash_limit</field><field name="value">10000</field></record>
+</odoo>

@@ -1,0 +1,167 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_road_bill_list" model="ir.ui.view">
+        <field name="name">road.bill.list</field>
+        <field name="model">road.bill</field>
+        <field name="arch" type="xml">
+            <list decoration-danger="has_variance and state in ('to_check', 'checked')" decoration-muted="state == 'cancel'">
+                <field name="name"/>
+                <field name="party_bill_no" optional="show"/>
+                <field name="date"/>
+                <field name="site_id"/>
+                <field name="partner_id"/>
+                <field name="period_to" optional="show"/>
+                <field name="billed_amount" sum="Total"/>
+                <field name="verified_amount" sum="Total"/>
+                <field name="passed_gross" sum="Total"/>
+                <field name="held_back" sum="Total" optional="show"/>
+                <field name="net_payable" sum="Total" optional="show"/>
+                <field name="balance_due" sum="Total" optional="show"/>
+                <field name="has_variance" column_invisible="1"/>
+                <field name="state" widget="badge" decoration-warning="state in ('to_check', 'checked')" decoration-success="state in ('approved', 'paid')"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_road_bill_form" model="ir.ui.view">
+        <field name="name">road.bill.form</field>
+        <field name="model">road.bill</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <button name="action_submit" type="object" string="Send for Site Check" class="btn-primary" invisible="state != 'draft'" groups="ochre_aaa_construction.group_acc"/>
+                    <button name="action_check" type="object" string="Checked at Site" class="btn-primary" invisible="state != 'to_check'" groups="ochre_aaa_construction.group_site"/>
+                    <button name="action_approve" type="object" string="Pass Bill" class="btn-primary" invisible="state != 'checked'" groups="ochre_aaa_construction.group_acc_head"/>
+                    <button name="action_pass_verified" type="object" string="Pass at Verified Amount" invisible="state != 'checked' or not has_variance" groups="ochre_aaa_construction.group_acc_head" confirm="Pass this bill at the amount the site records support?"/>
+                    <button name="action_override" type="object" string="Director Override" invisible="state != 'checked' or not has_variance" groups="ochre_aaa_construction.group_director"/>
+                    <button name="action_pay" type="object" string="Record Payment" invisible="state != 'approved'" groups="ochre_aaa_construction.group_acc"/>
+                    <button name="action_create_vendor_bill" type="object" string="Create Vendor Bill" invisible="state not in ('approved', 'paid') or move_id" groups="ochre_aaa_construction.group_acc"/>
+                    <button name="action_print" type="object" string="Verification Sheet"/>
+                    <button name="action_reset" type="object" string="Send Back" invisible="state not in ('to_check', 'checked')" groups="ochre_aaa_construction.group_acc"/>
+                    <button name="action_cancel" type="object" string="Cancel" invisible="state not in ('draft', 'to_check', 'checked')" groups="ochre_aaa_construction.group_acc_head"/>
+                    <field name="state" widget="statusbar" statusbar_visible="draft,to_check,checked,approved,paid"/>
+                </header>
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_open_vendor_bill" type="object" class="oe_stat_button" icon="fa-book" invisible="not move_id" string="Vendor bill"/>
+                    </div>
+                    <widget name="web_ribbon" title="Above records" bg_color="text-bg-danger" invisible="not has_variance or state not in ('to_check', 'checked')"/>
+                    <field name="has_variance" invisible="1"/>
+                    <field name="move_id" invisible="1"/>
+                    <div class="oe_title"><h1><field name="name"/></h1></div>
+                    <group>
+                        <group>
+                            <field name="contract_id" readonly="state != 'draft'"/>
+                            <field name="site_id"/>
+                            <field name="partner_id"/>
+                            <field name="party_bill_no" readonly="state != 'draft'"/>
+                            <field name="date" readonly="state != 'draft'"/>
+                            <label for="period_from" string="Period"/>
+                            <div class="o_row">
+                                <field name="period_from" readonly="state != 'draft'"/> to <field name="period_to" readonly="state != 'draft'"/>
+                            </div>
+                        </group>
+                        <group>
+                            <field name="billed_amount" class="fw-bold"/>
+                            <field name="verified_amount" class="fw-bold"/>
+                            <field name="variance_amount" invisible="variance_amount &lt;= 0"/>
+                            <field name="pass_mode" invisible="not pass_mode"/>
+                            <field name="entered_by_id"/>
+                            <field name="checked_by_id" invisible="not checked_by_id"/>
+                            <field name="approved_by_id" invisible="not approved_by_id"/>
+                        </group>
+                    </group>
+                    <div class="alert alert-light border mb-3" role="status">
+                        <strong>What the checks found</strong>
+                        <field name="check_notes" nolabel="1" class="d-block" style="white-space: pre-line;"/>
+                    </div>
+                    <notebook>
+                        <page string="Work billed" name="lines">
+                            <field name="line_ids" readonly="state != 'draft'">
+                                <list editable="bottom" decoration-danger="qty_over or rate_over">
+                                    <field name="contract_line_id"/>
+                                    <field name="uom"/>
+                                    <field name="billed_qty"/>
+                                    <field name="billed_rate"/>
+                                    <field name="agreed_rate"/>
+                                    <field name="billed_amount" sum="Billed"/>
+                                    <field name="measured_upto"/>
+                                    <field name="passed_before"/>
+                                    <field name="allowed_qty"/>
+                                    <field name="verified_amount" sum="Verified"/>
+                                    <field name="passed_amount" sum="Passed" optional="show"/>
+                                    <field name="qty_over" column_invisible="1"/>
+                                    <field name="rate_over" column_invisible="1"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Labour on hire" name="labour">
+                            <group>
+                                <group string="Billed">
+                                    <field name="labour_hours_billed" readonly="state != 'draft'"/>
+                                    <field name="labour_rate_billed" readonly="state != 'draft'"/>
+                                    <field name="labour_amount_billed"/>
+                                </group>
+                                <group string="Records">
+                                    <field name="labour_hours_recorded"/>
+                                    <field name="labour_rate_agreed"/>
+                                    <field name="labour_amount_verified"/>
+                                </group>
+                            </group>
+                        </page>
+                        <page string="Deductions and payment" name="pay" invisible="state not in ('approved', 'paid')">
+                            <group>
+                                <group>
+                                    <field name="passed_gross"/>
+                                    <field name="held_back"/>
+                                    <field name="material_recovery"/>
+                                    <field name="diesel_recovery"/>
+                                    <field name="advance_recovery"/>
+                                    <field name="retention"/>
+                                    <field name="tds"/>
+                                </group>
+                                <group>
+                                    <field name="net_payable" class="fw-bold"/>
+                                    <field name="paid_amount"/>
+                                    <field name="balance_due" class="fw-bold"/>
+                                    <field name="approved_on"/>
+                                </group>
+                            </group>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_road_bill_search" model="ir.ui.view">
+        <field name="name">road.bill.search</field>
+        <field name="model">road.bill</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <field name="partner_id"/>
+                <field name="site_id"/>
+                <filter name="to_check" string="Waiting site check" domain="[('state', '=', 'to_check')]"/>
+                <filter name="checked" string="Waiting to be passed" domain="[('state', '=', 'checked')]"/>
+                <filter name="unpaid" string="Passed, not paid" domain="[('state', '=', 'approved')]"/>
+                <filter name="cut" string="Cut at verification" domain="[('held_back', '&gt;', 0)]"/>
+                <separator/>
+                <filter name="g_party" string="Party" context="{'group_by': 'partner_id'}"/>
+                <filter name="g_site" string="Site" context="{'group_by': 'site_id'}"/>
+                <filter name="g_state" string="Status" context="{'group_by': 'state'}"/>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_road_bill" model="ir.actions.act_window">
+        <field name="name">Subcontractor Bills</field>
+        <field name="res_model">road.bill</field>
+        <field name="view_mode">list,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face"><img src="/ochre_aaa_construction/static/src/img/doozie-waving.png" style="height:120px" alt=""/></p>
+            <p>Enter the party's RA bill as received. The site checks it against measurement and muster; Accounts passes only what the records support.</p>
+        </field>
+    </record>
+</odoo>

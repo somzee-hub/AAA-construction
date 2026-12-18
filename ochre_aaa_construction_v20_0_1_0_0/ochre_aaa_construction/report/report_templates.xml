@@ -1,0 +1,188 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <template id="road_report_style">
+        <style>
+            .road-r { font-family: Arial, Helvetica, sans-serif; font-size: 11pt; color: #1A2A4C; }
+            .road-r h3 { font-size: 15pt; margin: 0 0 4px 0; }
+            .road-r .sub { color: #5b6b85; margin-bottom: 10px; }
+            .road-r table { width: 100%; border-collapse: collapse; margin: 8px 0 12px 0; }
+            .road-r th { text-align: left; font-weight: bold; border-bottom: 1px solid #1A2A4C; padding: 4px; }
+            .road-r td { border-bottom: 1px solid #e3e7ee; padding: 4px; vertical-align: top; }
+            .road-r .r { text-align: right; }
+            .road-r .tot td { font-weight: bold; border-top: 1px solid #1A2A4C; }
+            .road-r .flag { color: #B03A2E; }
+            .road-r .foot { color: #8a96aa; font-size: 9pt; margin-top: 18px; }
+            .road-r .foot img { height: 18px; vertical-align: middle; }
+        </style>
+    </template>
+
+    <template id="report_bill">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="o">
+                <t t-call="web.external_layout">
+                    <t t-call="ochre_aaa_construction.road_report_style"/>
+                    <div class="page road-r">
+                        <h3>RA Bill Verification Sheet <span t-out="o.name"/></h3>
+                        <div class="sub">
+                            <span t-out="o.partner_id.name"/>, bill <span t-out="o.party_bill_no or '-'"/> dated <span t-out="o.date"/>.
+                            Site <span t-out="o.site_id.code"/> <span t-out="o.site_id.name"/>. Work order <span t-out="o.contract_id.name"/>.
+                            Period <span t-out="o.period_from"/> to <span t-out="o.period_to"/>.
+                        </div>
+                        <table>
+                            <thead><tr><th>Item</th><th>Unit</th><th class="r">Billed qty</th><th class="r">Billed rate</th><th class="r">Agreed rate</th><th class="r">Measured to date</th><th class="r">Passed before</th><th class="r">Supported qty</th><th class="r">Billed</th><th class="r">Verified</th></tr></thead>
+                            <tbody>
+                                <tr t-foreach="o.line_ids" t-as="l">
+                                    <td t-out="l.name"/>
+                                    <td t-out="l.uom"/>
+                                    <td t-att-class="'r flag' if l.qty_over else 'r'" t-out="'{:,.2f}'.format(l.billed_qty)"/>
+                                    <td t-att-class="'r flag' if l.rate_over else 'r'" t-out="'{:,.2f}'.format(l.billed_rate)"/>
+                                    <td class="r" t-out="'{:,.2f}'.format(l.agreed_rate)"/>
+                                    <td class="r" t-out="'{:,.2f}'.format(l.measured_upto)"/>
+                                    <td class="r" t-out="'{:,.2f}'.format(l.passed_before)"/>
+                                    <td class="r" t-out="'{:,.2f}'.format(l.allowed_qty)"/>
+                                    <td class="r" t-out="'{:,.0f}'.format(l.billed_amount)"/>
+                                    <td class="r" t-out="'{:,.0f}'.format(l.verified_amount)"/>
+                                </tr>
+                                <tr t-if="o.labour_hours_billed">
+                                    <td>Labour on hire</td><td>man-hours</td>
+                                    <td class="r" t-out="'{:,.0f}'.format(o.labour_hours_billed)"/>
+                                    <td class="r" t-out="'{:,.2f}'.format(o.labour_rate_billed)"/>
+                                    <td class="r" t-out="'{:,.2f}'.format(o.labour_rate_agreed)"/>
+                                    <td class="r" t-out="'{:,.0f}'.format(o.labour_hours_recorded)"/>
+                                    <td class="r">-</td><td class="r">muster</td>
+                                    <td class="r" t-out="'{:,.0f}'.format(o.labour_amount_billed)"/>
+                                    <td class="r" t-out="'{:,.0f}'.format(o.labour_amount_verified)"/>
+                                </tr>
+                                <tr class="tot"><td colspan="8">Total</td>
+                                    <td class="r" t-out="'{:,.0f}'.format(o.billed_amount)"/>
+                                    <td class="r" t-out="'{:,.0f}'.format(o.verified_amount)"/></tr>
+                            </tbody>
+                        </table>
+                        <p><strong>What the checks found.</strong> <span t-out="o.check_notes"/></p>
+                        <t t-if="o.state in ('approved', 'paid')">
+                            <table style="width: 55%;">
+                                <tbody>
+                                    <tr><td>Passed amount (<span t-out="dict(o._fields['pass_mode'].selection).get(o.pass_mode)"/>)</td><td class="r" t-out="'{:,.0f}'.format(o.passed_gross)"/></tr>
+                                    <tr><td>Less material recovered</td><td class="r" t-out="'{:,.0f}'.format(o.material_recovery)"/></tr>
+                                    <tr><td>Less diesel recovered</td><td class="r" t-out="'{:,.0f}'.format(o.diesel_recovery)"/></tr>
+                                    <tr><td>Less advance recovered</td><td class="r" t-out="'{:,.0f}'.format(o.advance_recovery)"/></tr>
+                                    <tr><td>Less retention</td><td class="r" t-out="'{:,.0f}'.format(o.retention)"/></tr>
+                                    <tr><td>Less TDS</td><td class="r" t-out="'{:,.0f}'.format(o.tds)"/></tr>
+                                    <tr class="tot"><td>Net payable</td><td class="r" t-out="'{:,.0f}'.format(o.net_payable)"/></tr>
+                                </tbody>
+                            </table>
+                        </t>
+                        <table style="margin-top: 30px;">
+                            <tbody><tr>
+                                <td>Entered by<br/><span t-out="o.entered_by_id.name"/></td>
+                                <td>Checked at site by<br/><span t-out="o.checked_by_id.name or ''"/></td>
+                                <td>Passed by<br/><span t-out="o.approved_by_id.name or ''"/></td>
+                            </tr></tbody>
+                        </table>
+                        <div class="foot"><img src="/ochre_aaa_construction/static/src/img/ochre-logo.png" alt="Ochre"/> Implemented by Ochre | ochre.digital</div>
+                    </div>
+                </t>
+            </t>
+        </t>
+    </template>
+
+    <template id="report_party_statement">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="o">
+                <t t-call="web.external_layout">
+                    <t t-call="ochre_aaa_construction.road_report_style"/>
+                    <div class="page road-r">
+                        <h3>Party Statement: <span t-out="o.partner_id.name"/></h3>
+                        <div class="sub">Work order <span t-out="o.name"/>, <span t-out="o.work_type_id.name"/>. Site <span t-out="o.site_id.code"/> <span t-out="o.site_id.name"/>. Work order value <span t-out="'{:,.0f}'.format(o.value)"/>.</div>
+                        <table style="width: 70%;">
+                            <tbody>
+                                <tr><td>Advances given</td><td class="r" t-out="'{:,.0f}'.format(o.advance_given)"/></tr>
+                                <tr><td>Advances recovered in bills</td><td class="r" t-out="'{:,.0f}'.format(o.advance_recovered)"/></tr>
+                                <tr class="tot"><td>Advance outstanding</td><td class="r" t-out="'{:,.0f}'.format(o.advance_outstanding)"/></tr>
+                                <tr><td>Material issued, chargeable</td><td class="r" t-out="'{:,.0f}'.format(o.material_chargeable)"/></tr>
+                                <tr><td>Material issued, not chargeable</td><td class="r" t-out="'{:,.0f}'.format(o.material_free)"/></tr>
+                                <tr><td>Diesel issued, chargeable</td><td class="r" t-out="'{:,.0f}'.format(o.diesel_chargeable)"/></tr>
+                                <tr><td>Billed by party</td><td class="r" t-out="'{:,.0f}'.format(o.billed_gross)"/></tr>
+                                <tr><td>Passed after checks</td><td class="r" t-out="'{:,.0f}'.format(o.passed_gross)"/></tr>
+                                <tr><td>Held back by checks</td><td class="r" t-out="'{:,.0f}'.format(o.held_back)"/></tr>
+                                <tr><td>Retention held</td><td class="r" t-out="'{:,.0f}'.format(o.retention_held)"/></tr>
+                                <tr><td>Net payable on passed bills</td><td class="r" t-out="'{:,.0f}'.format(o.net_payable)"/></tr>
+                                <tr><td>Paid</td><td class="r" t-out="'{:,.0f}'.format(o.paid)"/></tr>
+                                <tr class="tot"><td>Balance due to party</td><td class="r" t-out="'{:,.0f}'.format(o.balance)"/></tr>
+                            </tbody>
+                        </table>
+                        <table>
+                            <thead><tr><th>Bill</th><th>Party bill no.</th><th>Period to</th><th class="r">Billed</th><th class="r">Passed</th><th class="r">Net payable</th><th class="r">Paid</th><th>Status</th></tr></thead>
+                            <tbody>
+                                <tr t-foreach="o.bill_ids.filtered(lambda b: b.state != 'cancel')" t-as="b">
+                                    <td t-out="b.name"/><td t-out="b.party_bill_no or ''"/><td t-out="b.period_to"/>
+                                    <td class="r" t-out="'{:,.0f}'.format(b.billed_amount)"/>
+                                    <td class="r" t-out="'{:,.0f}'.format(b.passed_gross)"/>
+                                    <td class="r" t-out="'{:,.0f}'.format(b.net_payable)"/>
+                                    <td class="r" t-out="'{:,.0f}'.format(b.paid_amount)"/>
+                                    <td t-out="dict(b._fields['state'].selection).get(b.state)"/>
+                                </tr>
+                            </tbody>
+                        </table>
+                        <table>
+                            <thead><tr><th>Advance / payment</th><th>Date</th><th>Mode</th><th>Reference</th><th class="r">Amount</th></tr></thead>
+                            <tbody>
+                                <tr t-foreach="o.advance_ids.filtered(lambda a: a.state == 'posted')" t-as="a">
+                                    <td><span t-out="a.name"/> (<span t-out="dict(a._fields['kind'].selection).get(a.kind)"/>)</td>
+                                    <td t-out="a.date"/><td t-out="dict(a._fields['mode'].selection).get(a.mode)"/><td t-out="a.reference or ''"/>
+                                    <td class="r" t-out="'{:,.0f}'.format(a.amount)"/>
+                                </tr>
+                            </tbody>
+                        </table>
+                        <div class="foot"><img src="/ochre_aaa_construction/static/src/img/ochre-logo.png" alt="Ochre"/> Implemented by Ochre | ochre.digital</div>
+                    </div>
+                </t>
+            </t>
+        </t>
+    </template>
+
+    <template id="report_site_cost">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="o">
+                <t t-call="web.external_layout">
+                    <t t-call="ochre_aaa_construction.road_report_style"/>
+                    <div class="page road-r">
+                        <h3>Site Cost Statement: <span t-out="o.code"/> <span t-out="o.name"/></h3>
+                        <div class="sub">Package <span t-out="o.package_no or '-'"/>, <span t-out="o.district or ''"/>, <span t-out="'%.2f' % o.length_km"/> km. Engineer <span t-out="o.engineer_id.name or '-'"/>. Contract value <span t-out="'{:,.0f}'.format(o.contract_value)"/>.</div>
+                        <table style="width: 70%;">
+                            <tbody>
+                                <tr><td>Cost brought forward from the old books</td><td class="r" t-out="'{:,.0f}'.format(o.opening_cost)"/></tr>
+                                <tr><td>Material sent to site</td><td class="r" t-out="'{:,.0f}'.format(o.cost_material)"/></tr>
+                                <tr><td>Diesel</td><td class="r" t-out="'{:,.0f}'.format(o.cost_diesel)"/></tr>
+                                <tr><td>Machine hire</td><td class="r" t-out="'{:,.0f}'.format(o.cost_hire)"/></tr>
+                                <tr><td>Own labour</td><td class="r" t-out="'{:,.0f}'.format(o.cost_labour)"/></tr>
+                                <tr><td>Subcontract bills passed</td><td class="r" t-out="'{:,.0f}'.format(o.cost_subcontract)"/></tr>
+                                <tr><td>Less recovered from parties</td><td class="r" t-out="'{:,.0f}'.format(o.cost_recovered)"/></tr>
+                                <tr class="tot"><td>Cost to date</td><td class="r" t-out="'{:,.0f}'.format(o.cost_total)"/></tr>
+                                <tr><td>Billed to department to date</td><td class="r" t-out="'{:,.0f}'.format(o.client_billed_amount)"/></tr>
+                                <tr><td>Planned cost for work billed</td><td class="r" t-out="'{:,.0f}'.format(o.budget_to_date)"/></tr>
+                                <tr class="tot"><td>Margin to date</td><td class="r"><span t-out="'{:,.0f}'.format(o.margin_amount)"/> (<span t-out="'%.1f' % o.margin_pct"/>%)</td></tr>
+                            </tbody>
+                        </table>
+                        <table>
+                            <thead><tr><th>Party</th><th>Work order</th><th class="r">Value</th><th class="r">Advance out</th><th class="r">Chargeable issued</th><th class="r">Billed</th><th class="r">Passed</th><th class="r">Held back</th><th class="r">Due</th></tr></thead>
+                            <tbody>
+                                <tr t-foreach="o.contract_ids.filtered(lambda c: c.state in ('approved', 'closed'))" t-as="c">
+                                    <td t-out="c.partner_id.name"/><td t-out="c.name"/>
+                                    <td class="r" t-out="'{:,.0f}'.format(c.value)"/>
+                                    <td class="r" t-out="'{:,.0f}'.format(c.advance_outstanding)"/>
+                                    <td class="r" t-out="'{:,.0f}'.format(c.material_chargeable + c.diesel_chargeable)"/>
+                                    <td class="r" t-out="'{:,.0f}'.format(c.billed_gross)"/>
+                                    <td class="r" t-out="'{:,.0f}'.format(c.passed_gross)"/>
+                                    <td class="r" t-out="'{:,.0f}'.format(c.held_back)"/>
+                                    <td class="r" t-out="'{:,.0f}'.format(c.balance)"/>
+                                </tr>
+                            </tbody>
+                        </table>
+                        <div class="foot"><img src="/ochre_aaa_construction/static/src/img/ochre-logo.png" alt="Ochre"/> Implemented by Ochre | ochre.digital</div>
+                    </div>
+                </t>
+            </t>
+        </t>
+    </template>
+</odoo>

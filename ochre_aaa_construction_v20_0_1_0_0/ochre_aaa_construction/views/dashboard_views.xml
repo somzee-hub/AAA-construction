@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="action_road_dashboard" model="ir.actions.client">
+        <field name="name">Site Cost Desk</field>
+        <field name="tag">ochre_aaa_construction.site_cost_desk</field>
+    </record>
+</odoo>

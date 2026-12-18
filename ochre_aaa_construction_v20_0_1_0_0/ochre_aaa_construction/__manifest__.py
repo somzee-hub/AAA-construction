@@ -1,0 +1,41 @@
+{
+    'name': 'Road Works Site Cost by Ochre',
+    'version': '20.0.1.0.0',
+    'summary': 'Road contractor site cost, subcontractor work orders, material, diesel, labour, advances and RA bill verification',
+    'description': 'Built by Ochre for AAA Construction and Builders, Udhampur. '
+                   'Reusable for any road, bridge or civil contractor that runs work through subcontractors.',
+    'category': 'Construction',
+    'author': 'Ochre Tech and Marketing Pvt Ltd',
+    'website': 'https://ochre.digital',
+    'license': 'OPL-1',
+    'depends': ['mail', 'product', 'account', 'analytic', 'hr'],
+    'data': [
+        'security/security.xml',
+        'security/ir.access.csv',
+        'data/sequences.xml',
+        'data/config_data.xml',
+        'data/ir_config_parameter.xml',
+        'report/report_actions.xml',
+        'wizard/wizard_views.xml',
+        'views/site_views.xml',
+        'views/contract_views.xml',
+        'views/log_views.xml',
+        'views/bill_views.xml',
+        'views/master_views.xml',
+        'views/dashboard_views.xml',
+        'views/menus.xml',
+        'report/report_templates.xml',
+    ],
+    'assets': {
+        'web.assets_backend': [
+            'ochre_aaa_construction/static/src/dashboard/*',
+        ],
+    },
+    'images': [
+        'static/src/img/ochre-logo.png',
+        'static/src/img/doozie-waving.png',
+    ],
+    'post_init_hook': 'post_init_hook',
+    'application': True,
+    'installable': True,
+}

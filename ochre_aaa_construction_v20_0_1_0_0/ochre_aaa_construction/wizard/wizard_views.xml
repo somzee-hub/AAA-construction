@@ -1,0 +1,130 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_road_override_wizard" model="ir.ui.view">
+        <field name="name">road.override.wizard.form</field>
+        <field name="model">road.override.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Director override">
+                <group>
+                    <field name="document"/>
+                    <field name="gate"/>
+                    <field name="open_points"/>
+                    <field name="reason" placeholder="Why this goes ahead despite the open points. Logged and counted on the Site Cost Desk." required="1"/>
+                </group>
+                <footer>
+                    <button name="action_confirm" type="object" string="Override" class="btn-primary"/>
+                    <button special="cancel" string="Cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_road_settings" model="ir.ui.view">
+        <field name="name">road.settings.form</field>
+        <field name="model">road.settings</field>
+        <field name="arch" type="xml">
+            <form string="Road Works settings">
+                <group>
+                    <group string="Approvals">
+                        <field name="contract_approval_limit"/>
+                        <field name="bill_approval_limit"/>
+                        <field name="bill_variance_tolerance"/>
+                    </group>
+                    <group string="Party terms">
+                        <field name="advance_limit_pct"/>
+                        <field name="advance_recovery_pct"/>
+                        <field name="retention_pct"/>
+                        <field name="tds_pct"/>
+                        <field name="cash_limit"/>
+                    </group>
+                    <group string="Site checks">
+                        <field name="diesel_rate"/>
+                        <field name="diesel_tolerance_pct"/>
+                        <field name="labour_tolerance_pct"/>
+                    </group>
+                </group>
+                <footer>
+                    <button name="action_save" type="object" string="Save" class="btn-primary"/>
+                    <button special="cancel" string="Close"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+    <record id="action_road_settings" model="ir.actions.act_window">
+        <field name="name">Settings</field>
+        <field name="res_model">road.settings</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+    </record>
+
+    <record id="view_road_access_wizard" model="ir.ui.view">
+        <field name="name">road.access.wizard.form</field>
+        <field name="model">road.access.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Give access">
+                <group>
+                    <group>
+                        <field name="mode" widget="radio" options="{'horizontal': true}"/>
+                        <field name="user_id" invisible="mode != 'existing'" required="mode == 'existing'" options="{'no_create': True}"/>
+                        <field name="name" invisible="mode != 'new'" required="mode == 'new'"/>
+                        <field name="login" invisible="mode != 'new'" required="mode == 'new'"/>
+                        <field name="password" invisible="mode != 'new'" required="mode == 'new'" password="True"/>
+                        <field name="allowed"/>
+                    </group>
+                    <group>
+                        <field name="role" widget="radio"/>
+                        <field name="site_ids" widget="many2many_tags" invisible="role != 'site'"/>
+                    </group>
+                </group>
+                <div class="alert alert-light border" role="status">
+                    <strong>What this covers</strong>
+                    <field name="preview" nolabel="1" class="d-block"/>
+                </div>
+                <footer>
+                    <button name="action_apply" type="object" string="Apply" class="btn-primary"/>
+                    <button special="cancel" string="Cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+    <record id="action_road_access" model="ir.actions.act_window">
+        <field name="name">Give Access</field>
+        <field name="res_model">road.access.wizard</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+    </record>
+
+    <record id="view_road_demo_wizard" model="ir.ui.view">
+        <field name="name">road.demo.wizard.form</field>
+        <field name="model">road.demo.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Demo data">
+                <field name="demo_loaded" invisible="1"/>
+                <div class="alert alert-success" role="status" invisible="not demo_loaded">
+                    Demo data is loaded: <field name="record_count" class="fw-bold"/> records.
+                </div>
+                <div class="alert alert-info" role="status" invisible="demo_loaded">
+                    No demo data is loaded.
+                </div>
+                <p>Load builds 22 sites, 15 parties, about 60 days of diesel, labour, material and measurement, and the subcontractor bills, advances and payments that go with them, dated from today. It takes about a minute.</p>
+                <p>Reload removes and loads again, dated from today. Use it the evening before or the morning of the demo.</p>
+                <p>Remove deletes every site, work order, log, bill, advance, tender, machine, party and override the demo created. Users, employees, work types, materials and settings stay, so the database is ready for real data.</p>
+                <group invisible="not demo_loaded">
+                    <field name="waiting" readonly="1"/>
+                </group>
+                <footer>
+                    <button name="action_load" type="object" string="Load" class="btn-primary" invisible="demo_loaded" confirm="Load the demo data?"/>
+                    <button name="action_reload" type="object" string="Reload" class="btn-primary" invisible="not demo_loaded" confirm="Remove the demo data and load it again, dated from today?"/>
+                    <button name="action_unload" type="object" string="Remove" invisible="not demo_loaded" confirm="Remove all demo data?"/>
+                    <button special="cancel" string="Close"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+    <record id="action_road_demo" model="ir.actions.act_window">
+        <field name="name">Demo Data</field>
+        <field name="res_model">road.demo.wizard</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+    </record>
+</odoo>

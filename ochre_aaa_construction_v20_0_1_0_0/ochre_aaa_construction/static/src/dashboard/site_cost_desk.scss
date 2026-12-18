@@ -1,0 +1,33 @@
+.o_road_desk {
+    background: #F4F6F8;
+    padding: 20px 24px 12px;
+    color: #1A2A4C;
+    .o_road_head { margin-bottom: 14px; }
+    .o_road_logo { height: 40px; }
+    h2 { color: #1A2A4C; font-weight: 700; }
+    .o_road_row { margin-bottom: 18px; }
+    .o_road_row_title { font-weight: 700; font-size: 0.95rem; text-transform: uppercase; letter-spacing: 0.03em; color: #1A2A4C; margin-bottom: 8px; border-bottom: 2px solid #A0C26F; padding-bottom: 4px; }
+    .o_road_tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 10px; }
+    .o_road_tile { background: #fff; border-radius: 8px; padding: 12px 14px; cursor: pointer; border-left: 4px solid #1A2A4C; box-shadow: 0 1px 2px rgba(26, 42, 76, 0.08); }
+    .o_road_tile:hover { box-shadow: 0 3px 8px rgba(26, 42, 76, 0.16); }
+    .o_road_value { font-size: 1.45rem; font-weight: 700; line-height: 1.2; }
+    .o_road_label { font-size: 0.85rem; color: #5b6b85; }
+    .o_road_hint { font-size: 0.8rem; color: #8a96aa; margin-top: 2px; }
+    .o_road_bad { border-left-color: #C0392B; .o_road_value { color: #C0392B; } }
+    .o_road_good { border-left-color: #A0C26F; }
+    .o_road_warn { border-left-color: #E6A23C; }
+    .o_road_table { background: #fff; border-radius: 8px; overflow: hidden; font-size: 0.88rem;
+        thead th { background: #fff; color: #5b6b85; font-weight: 600; border-bottom: 1px solid #d8dee8; }
+        tbody tr { cursor: pointer; }
+        tbody tr:hover td { background: #eef3ea; }
+        .o_road_bad_row td { color: #C0392B; }
+    }
+    .o_road_doozie { height: 44px; vertical-align: middle; margin-right: 6px; }
+    .o_road_foot { text-align: center; color: #8a96aa; font-size: 0.8rem; padding: 10px 0 4px; }
+}
+@media (max-width: 576px) {
+    .o_road_desk { padding: 12px;
+        .o_road_tiles { grid-template-columns: repeat(2, 1fr); }
+        .o_road_head .text-muted { display: none; }
+    }
+}

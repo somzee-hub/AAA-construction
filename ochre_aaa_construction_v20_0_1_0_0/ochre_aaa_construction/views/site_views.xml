@@ -1,0 +1,192 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_road_site_list" model="ir.ui.view">
+        <field name="name">road.site.list</field>
+        <field name="model">road.site</field>
+        <field name="arch" type="xml">
+            <list decoration-danger="over_budget" decoration-muted="stage in ('maintenance', 'closed')">
+                <field name="code"/>
+                <field name="name"/>
+                <field name="scheme"/>
+                <field name="district"/>
+                <field name="length_km" sum="km"/>
+                <field name="engineer_id" widget="many2one_avatar_user"/>
+                <field name="contract_value" sum="Total" groups="ochre_aaa_construction.group_pm,ochre_aaa_construction.group_acc,ochre_aaa_construction.group_support"/>
+                <field name="progress_pct" string="Billed %" digits="[10,0]"/>
+                <field name="cost_total" groups="ochre_aaa_construction.group_pm,ochre_aaa_construction.group_acc,ochre_aaa_construction.group_support"/>
+                <field name="margin_pct" digits="[10,1]" groups="ochre_aaa_construction.group_pm,ochre_aaa_construction.group_acc,ochre_aaa_construction.group_support"/>
+                <field name="over_budget" column_invisible="1"/>
+                <field name="stage" widget="badge" decoration-info="stage == 'mobilisation'" decoration-success="stage == 'running'"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_road_site_form" model="ir.ui.view">
+        <field name="name">road.site.form</field>
+        <field name="model">road.site</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <button name="action_start" type="object" string="Start Work" class="btn-primary" invisible="stage != 'mobilisation'" groups="ochre_aaa_construction.group_pm"/>
+                    <button name="action_complete" type="object" string="Complete Work" invisible="stage != 'running'" groups="ochre_aaa_construction.group_pm" confirm="Move this site to defect liability?"/>
+                    <button name="action_override" type="object" string="Director Override" invisible="stage not in ('mobilisation', 'running')" groups="ochre_aaa_construction.group_director"/>
+                    <button name="action_close" type="object" string="Close" invisible="stage != 'maintenance'" groups="ochre_aaa_construction.group_director"/>
+                    <button name="%(action_report_site_cost)d" type="action" string="Site Cost Statement" groups="ochre_aaa_construction.group_pm,ochre_aaa_construction.group_acc,ochre_aaa_construction.group_support"/>
+                    <field name="stage" widget="statusbar" statusbar_visible="mobilisation,running,maintenance,closed"/>
+                </header>
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_view_contracts" type="object" class="oe_stat_button" icon="fa-handshake-o">
+                            <field name="contract_count" widget="statinfo" string="Work orders"/>
+                        </button>
+                        <button name="action_view_bills" type="object" class="oe_stat_button" icon="fa-file-text-o">
+                            <field name="bill_count" widget="statinfo" string="Bills"/>
+                        </button>
+                        <button name="action_view_diesel" type="object" class="oe_stat_button" icon="fa-tint" string="Diesel log"/>
+                        <button name="action_view_material" type="object" class="oe_stat_button" icon="fa-cubes" string="Material"/>
+                        <button name="action_view_labour" type="object" class="oe_stat_button" icon="fa-users" string="Labour"/>
+                        <button name="action_view_advances" type="object" class="oe_stat_button" icon="fa-inr" string="Advances" groups="ochre_aaa_construction.group_pm,ochre_aaa_construction.group_acc,ochre_aaa_construction.group_support"/>
+                    </div>
+                    <widget name="web_ribbon" title="Above planned cost" bg_color="text-bg-danger" invisible="not over_budget"/>
+                    <field name="over_budget" invisible="1"/>
+                    <div class="oe_title">
+                        <field name="code" class="text-muted"/>
+                        <h1><field name="name" placeholder="Name of work"/></h1>
+                    </div>
+                    <group>
+                        <group string="Work">
+                            <field name="package_no"/>
+                            <field name="scheme"/>
+                            <field name="work_kind"/>
+                            <field name="client_partner_id"/>
+                            <field name="district"/>
+                            <field name="block"/>
+                            <field name="length_km"/>
+                        </group>
+                        <group string="Dates and people">
+                            <field name="engineer_id" widget="many2one_avatar_user"/>
+                            <field name="award_date"/>
+                            <field name="start_date"/>
+                            <field name="completion_date"/>
+                            <field name="dlp_end_date" invisible="stage == 'mobilisation'"/>
+                            <field name="analytic_account_id" groups="ochre_aaa_construction.group_acc"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Cost to date" name="cost" groups="ochre_aaa_construction.group_pm,ochre_aaa_construction.group_acc,ochre_aaa_construction.group_support">
+                            <group>
+                                <group string="Contract">
+                                    <field name="contract_value"/>
+                                    <field name="planned_margin_pct"/>
+                                    <field name="client_billed_amount"/>
+                                    <field name="progress_pct" string="Billed % of contract"/>
+                                    <field name="budget_to_date"/>
+                                </group>
+                                <group string="Cost">
+                                    <field name="opening_cost"/>
+                                    <field name="cost_material"/>
+                                    <field name="cost_diesel"/>
+                                    <field name="cost_hire"/>
+                                    <field name="cost_labour"/>
+                                    <field name="cost_subcontract"/>
+                                    <field name="cost_recovered"/>
+                                    <field name="cost_total" class="fw-bold"/>
+                                    <field name="margin_amount" class="fw-bold"/>
+                                    <field name="margin_pct"/>
+                                    <field name="advance_outstanding"/>
+                                </group>
+                            </group>
+                        </page>
+                        <page string="Last day at site" name="day">
+                            <group>
+                                <field name="diesel_last_day"/>
+                                <field name="machine_hours_last_day"/>
+                                <field name="diesel_cost_last_day" groups="ochre_aaa_construction.group_pm,ochre_aaa_construction.group_acc,ochre_aaa_construction.group_support"/>
+                            </group>
+                        </page>
+                        <page string="Stretches" name="sections">
+                            <field name="section_ids">
+                                <list editable="bottom">
+                                    <field name="name"/>
+                                    <field name="ch_from"/>
+                                    <field name="ch_to"/>
+                                    <field name="length_km" sum="km"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Work orders" name="contracts">
+                            <field name="contract_ids" readonly="1">
+                                <list>
+                                    <field name="name"/>
+                                    <field name="partner_id"/>
+                                    <field name="work_type_id"/>
+                                    <field name="section_id"/>
+                                    <field name="value" sum="Total"/>
+                                    <field name="state" widget="badge"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Notes" name="notes">
+                            <field name="note"/>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_road_site_kanban" model="ir.ui.view">
+        <field name="name">road.site.kanban</field>
+        <field name="model">road.site</field>
+        <field name="arch" type="xml">
+            <kanban default_group_by="stage" group_create="false" records_draggable="false">
+                <field name="over_budget"/>
+                <templates>
+                    <t t-name="card">
+                        <div class="d-flex justify-content-between">
+                            <field name="code" class="fw-bold"/>
+                            <field name="scheme"/>
+                        </div>
+                        <field name="name"/>
+                        <div class="text-muted"><field name="district"/>, <field name="length_km"/> km</div>
+                        <div class="d-flex justify-content-between mt-1">
+                            <field name="engineer_id" widget="many2one_avatar_user"/>
+                            <span t-if="record.over_budget.raw_value" class="badge text-bg-danger">Above planned cost</span>
+                        </div>
+                    </t>
+                </templates>
+            </kanban>
+        </field>
+    </record>
+
+    <record id="view_road_site_search" model="ir.ui.view">
+        <field name="name">road.site.search</field>
+        <field name="model">road.site</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name" filter_domain="['|', '|', ('name', 'ilike', self), ('code', 'ilike', self), ('package_no', 'ilike', self)]"/>
+                <field name="engineer_id"/>
+                <field name="district"/>
+                <filter name="my" string="My sites" domain="[('engineer_id', '=', uid)]"/>
+                <filter name="running" string="Running" domain="[('stage', '=', 'running')]"/>
+                <separator/>
+                <filter name="g_stage" string="Stage" context="{'group_by': 'stage'}"/>
+                <filter name="g_scheme" string="Scheme" context="{'group_by': 'scheme'}"/>
+                <filter name="g_eng" string="Engineer" context="{'group_by': 'engineer_id'}"/>
+                <filter name="g_district" string="District" context="{'group_by': 'district'}"/>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_road_site" model="ir.actions.act_window">
+        <field name="name">Sites</field>
+        <field name="res_model">road.site</field>
+        <field name="view_mode">list,kanban,form</field>
+        <field name="context">{'search_default_running': 1}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face"><img src="/ochre_aaa_construction/static/src/img/doozie-waving.png" style="height:120px" alt=""/></p>
+            <p>Each awarded work is a site. Create one from an awarded tender, or here.</p>
+        </field>
+    </record>
+</odoo>

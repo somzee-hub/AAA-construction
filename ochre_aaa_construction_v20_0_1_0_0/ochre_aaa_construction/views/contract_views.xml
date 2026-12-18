@@ -1,0 +1,170 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_road_contract_list" model="ir.ui.view">
+        <field name="name">road.contract.list</field>
+        <field name="model">road.contract</field>
+        <field name="arch" type="xml">
+            <list decoration-warning="state == 'to_approve'" decoration-muted="state in ('closed', 'cancel')">
+                <field name="name"/>
+                <field name="date"/>
+                <field name="site_id"/>
+                <field name="partner_id"/>
+                <field name="work_type_id"/>
+                <field name="value" sum="Total"/>
+                <field name="advance_outstanding" groups="ochre_aaa_construction.group_pm,ochre_aaa_construction.group_acc,ochre_aaa_construction.group_support"/>
+                <field name="advance_age_days" string="Advance age" groups="ochre_aaa_construction.group_pm,ochre_aaa_construction.group_acc,ochre_aaa_construction.group_support"/>
+                <field name="held_back" groups="ochre_aaa_construction.group_pm,ochre_aaa_construction.group_acc,ochre_aaa_construction.group_support"/>
+                <field name="balance" groups="ochre_aaa_construction.group_pm,ochre_aaa_construction.group_acc,ochre_aaa_construction.group_support"/>
+                <field name="state" widget="badge" decoration-success="state == 'approved'" decoration-warning="state == 'to_approve'"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_road_contract_form" model="ir.ui.view">
+        <field name="name">road.contract.form</field>
+        <field name="model">road.contract</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <button name="action_submit" type="object" string="Send for Approval" class="btn-primary" invisible="state != 'draft'" groups="ochre_aaa_construction.group_site"/>
+                    <button name="action_approve" type="object" string="Approve" class="btn-primary" invisible="state != 'to_approve'" groups="ochre_aaa_construction.group_pm"/>
+                    <button name="action_reject" type="object" string="Send Back" invisible="state != 'to_approve'" groups="ochre_aaa_construction.group_pm"/>
+                    <button name="action_print_statement" type="object" string="Party Statement" invisible="state not in ('approved', 'closed')" groups="ochre_aaa_construction.group_pm,ochre_aaa_construction.group_acc,ochre_aaa_construction.group_support"/>
+                    <button name="action_close" type="object" string="Close" invisible="state != 'approved'" groups="ochre_aaa_construction.group_pm" confirm="Close this work order?"/>
+                    <button name="action_cancel" type="object" string="Cancel" invisible="state not in ('draft', 'to_approve')" groups="ochre_aaa_construction.group_pm"/>
+                    <field name="state" widget="statusbar" statusbar_visible="draft,to_approve,approved,closed"/>
+                </header>
+                <sheet>
+                    <div class="oe_title">
+                        <h1><field name="name"/></h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="site_id" readonly="state != 'draft'"/>
+                            <field name="partner_id" readonly="state != 'draft'"/>
+                            <field name="section_id" readonly="state not in ('draft', 'to_approve')"/>
+                            <field name="work_type_id" readonly="state != 'draft'"/>
+                            <field name="date"/>
+                        </group>
+                        <group>
+                            <field name="value"/>
+                            <field name="raised_by_id"/>
+                            <field name="approved_by_id" invisible="not approved_by_id"/>
+                            <field name="approved_on" invisible="not approved_on"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Agreed items" name="lines">
+                            <field name="line_ids" readonly="state not in ('draft', 'to_approve')">
+                                <list editable="bottom">
+                                    <field name="work_type_id"/>
+                                    <field name="name"/>
+                                    <field name="uom"/>
+                                    <field name="agreed_qty"/>
+                                    <field name="agreed_rate"/>
+                                    <field name="amount" sum="Total"/>
+                                    <field name="measured_qty"/>
+                                    <field name="passed_qty"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Terms" name="terms">
+                            <group>
+                                <group string="Supply">
+                                    <field name="material_basis"/>
+                                    <field name="diesel_basis"/>
+                                    <field name="labour_rate_hour"/>
+                                </group>
+                                <group string="Money">
+                                    <field name="advance_limit_pct"/>
+                                    <field name="retention_pct"/>
+                                    <field name="tds_pct"/>
+                                </group>
+                            </group>
+                            <field name="terms" placeholder="Negotiated terms, as agreed with the party"/>
+                        </page>
+                        <page string="Party account" name="ledger" groups="ochre_aaa_construction.group_pm,ochre_aaa_construction.group_acc,ochre_aaa_construction.group_support">
+                            <group>
+                                <group string="Given to party">
+                                    <field name="advance_given"/>
+                                    <field name="advance_recovered"/>
+                                    <field name="advance_outstanding"/>
+                                    <field name="advance_age_days"/>
+                                    <field name="material_chargeable"/>
+                                    <field name="material_free"/>
+                                    <field name="diesel_chargeable"/>
+                                </group>
+                                <group string="Bills">
+                                    <field name="billed_gross"/>
+                                    <field name="passed_gross"/>
+                                    <field name="held_back"/>
+                                    <field name="recovered_material"/>
+                                    <field name="recovered_diesel"/>
+                                    <field name="retention_held"/>
+                                    <field name="net_payable"/>
+                                    <field name="paid"/>
+                                    <field name="balance" class="fw-bold"/>
+                                </group>
+                            </group>
+                        </page>
+                        <page string="Bills" name="bills">
+                            <field name="bill_ids" readonly="1">
+                                <list>
+                                    <field name="name"/>
+                                    <field name="party_bill_no"/>
+                                    <field name="period_to"/>
+                                    <field name="billed_amount" sum="Total"/>
+                                    <field name="passed_gross" sum="Total"/>
+                                    <field name="net_payable" sum="Total"/>
+                                    <field name="state" widget="badge"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Advances and payments" name="adv" groups="ochre_aaa_construction.group_pm,ochre_aaa_construction.group_acc,ochre_aaa_construction.group_support">
+                            <field name="advance_ids" readonly="1">
+                                <list>
+                                    <field name="name"/>
+                                    <field name="date"/>
+                                    <field name="kind"/>
+                                    <field name="mode"/>
+                                    <field name="reference"/>
+                                    <field name="amount" sum="Total"/>
+                                    <field name="state" widget="badge"/>
+                                </list>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_road_contract_search" model="ir.ui.view">
+        <field name="name">road.contract.search</field>
+        <field name="model">road.contract</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <field name="partner_id"/>
+                <field name="site_id"/>
+                <filter name="to_approve" string="Waiting approval" domain="[('state', '=', 'to_approve')]"/>
+                <filter name="approved" string="Approved" domain="[('state', '=', 'approved')]"/>
+                <separator/>
+                <filter name="g_party" string="Party" context="{'group_by': 'partner_id'}"/>
+                <filter name="g_site" string="Site" context="{'group_by': 'site_id'}"/>
+                <filter name="g_state" string="Status" context="{'group_by': 'state'}"/>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_road_contract" model="ir.actions.act_window">
+        <field name="name">Work Orders</field>
+        <field name="res_model">road.contract</field>
+        <field name="view_mode">list,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face"><img src="/ochre_aaa_construction/static/src/img/doozie-waving.png" style="height:120px" alt=""/></p>
+            <p>A work order fixes what a party does on which stretch, at what rate, and who supplies material and diesel.</p>
+        </field>
+    </record>
+</odoo>

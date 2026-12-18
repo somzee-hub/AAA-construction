@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="action_report_bill" model="ir.actions.report">
+        <field name="name">RA Bill Verification Sheet</field>
+        <field name="model">road.bill</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">ochre_aaa_construction.report_bill</field>
+        <field name="print_report_name">'Verification %s' % object.name.replace('/', '-')</field>
+        <field name="binding_model_id" ref="model_road_bill"/>
+        <field name="binding_type">report</field>
+    </record>
+    <record id="action_report_party_statement" model="ir.actions.report">
+        <field name="name">Party Statement</field>
+        <field name="model">road.contract</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">ochre_aaa_construction.report_party_statement</field>
+        <field name="print_report_name">'Party statement %s' % object.name.replace('/', '-')</field>
+        <field name="binding_model_id" ref="model_road_contract"/>
+        <field name="binding_type">report</field>
+    </record>
+    <record id="action_report_site_cost" model="ir.actions.report">
+        <field name="name">Site Cost Statement</field>
+        <field name="model">road.site</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">ochre_aaa_construction.report_site_cost</field>
+        <field name="print_report_name">'Site cost %s' % object.code</field>
+        <field name="binding_model_id" ref="model_road_site"/>
+        <field name="binding_type">report</field>
+    </record>
+</odoo>

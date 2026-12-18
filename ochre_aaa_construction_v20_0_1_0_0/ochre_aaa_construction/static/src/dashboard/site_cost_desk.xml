@@ -1,0 +1,93 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <t t-name="ochre_aaa_construction.SiteCostDesk">
+        <div class="o_road_desk o_action h-100 overflow-auto">
+            <div class="o_road_head d-flex align-items-center justify-content-between">
+                <div class="d-flex align-items-center gap-3">
+                    <img src="/ochre_aaa_construction/static/src/img/ochre-logo.png" alt="Ochre" class="o_road_logo"/>
+                    <div>
+                        <h2 class="mb-0">Site Cost Desk</h2>
+                        <div class="text-muted">What each site is costing, and what we pay parties against what they did.</div>
+                    </div>
+                </div>
+                <div class="text-end">
+                    <div class="text-muted small" t-out="this.state.data and this.state.data.today"/>
+                    <button class="btn btn-sm btn-secondary mt-1" t-on-click="() => this.load()">Refresh</button>
+                </div>
+            </div>
+            <t t-if="this.state.data">
+                <t t-foreach="this.state.data.rows" t-as="row" t-key="row.title">
+                    <div class="o_road_row">
+                        <div class="o_road_row_title" t-out="row.title"/>
+                        <div class="o_road_tiles">
+                            <t t-foreach="row.tiles" t-as="tile" t-key="tile.label">
+                                <div t-att-class="'o_road_tile ' + (tile.tone ? 'o_road_' + tile.tone : '')" t-on-click="() => this.openTile(tile)">
+                                    <div class="o_road_value" t-out="tile.value"/>
+                                    <div class="o_road_label" t-out="tile.label"/>
+                                    <div class="o_road_hint" t-if="tile.hint" t-out="tile.hint"/>
+                                </div>
+                            </t>
+                        </div>
+                    </div>
+                </t>
+                <div class="o_road_row" t-if="this.state.data.sites.length">
+                    <div class="o_road_row_title">Running sites by cost</div>
+                    <div class="table-responsive">
+                        <table class="table table-sm o_road_table">
+                            <thead>
+                                <tr>
+                                    <th>Site</th><th>Engineer</th>
+                                    <t t-if="this.state.data.money"><th class="text-end">Contract</th><th class="text-end">Billed</th><th class="text-end">Material</th><th class="text-end">Diesel and hire</th><th class="text-end">Subcontract</th><th class="text-end">Cost to date</th><th class="text-end">Margin</th></t>
+                                    <th class="text-end">Diesel, last day</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <t t-foreach="this.state.data.sites" t-as="s" t-key="s.id">
+                                    <tr t-att-class="s.bad ? 'o_road_bad_row' : ''" t-on-click="() => this.openRecord('road.site', s.id)">
+                                        <td><strong t-out="s.code"/> <span t-out="s.name"/></td>
+                                        <td t-out="s.engineer"/>
+                                        <t t-if="this.state.data.money">
+                                            <td class="text-end" t-out="s.value"/>
+                                            <td class="text-end" t-out="s.billed"/>
+                                            <td class="text-end" t-out="s.material"/>
+                                            <td class="text-end" t-out="s.diesel"/>
+                                            <td class="text-end" t-out="s.sub"/>
+                                            <td class="text-end fw-bold" t-out="s.cost"/>
+                                            <td class="text-end" t-out="s.margin"/>
+                                        </t>
+                                        <td class="text-end" t-out="s.diesel_day"/>
+                                    </tr>
+                                </t>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+                <div class="o_road_row" t-if="this.state.data.parties.length">
+                    <div class="o_road_row_title">Parties: what they hold and what was held back</div>
+                    <div class="table-responsive">
+                        <table class="table table-sm o_road_table">
+                            <thead>
+                                <tr><th>Party</th><th class="text-end">Sites</th><th class="text-end">Advance outstanding</th><th class="text-end">Material and diesel chargeable</th><th class="text-end">Billed</th><th class="text-end">Held back</th><th class="text-end">Held back %</th><th class="text-end">Due to party</th></tr>
+                            </thead>
+                            <tbody>
+                                <t t-foreach="this.state.data.parties" t-as="p" t-key="p.id">
+                                    <tr t-att-class="p.bad ? 'o_road_bad_row' : ''" t-on-click="() => this.openParty(p.id)">
+                                        <td t-out="p.name"/>
+                                        <td class="text-end" t-out="p.sites"/>
+                                        <td class="text-end" t-out="p.adv"/>
+                                        <td class="text-end" t-out="p.mat"/>
+                                        <td class="text-end" t-out="p.billed"/>
+                                        <td class="text-end" t-out="p.held"/>
+                                        <td class="text-end" t-out="p.held_pct"/>
+                                        <td class="text-end" t-out="p.bal"/>
+                                    </tr>
+                                </t>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </t>
+            <div class="o_road_foot"><img src="/ochre_aaa_construction/static/src/img/doozie-waving.png" alt="" class="o_road_doozie"/> Made by ochre.digital</div>
+        </div>
+    </t>
+</templates>

@@ -1,0 +1,320 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Measurement book -->
+    <record id="view_road_measurement_list" model="ir.ui.view">
+        <field name="name">road.measurement.list</field>
+        <field name="model">road.measurement</field>
+        <field name="arch" type="xml">
+            <list editable="top">
+                <field name="date"/>
+                <field name="site_id"/>
+                <field name="contract_id"/>
+                <field name="partner_id" optional="show"/>
+                <field name="contract_line_id"/>
+                <field name="ch_from" optional="show"/>
+                <field name="ch_to" optional="show"/>
+                <field name="qty" sum="Total"/>
+                <field name="uom"/>
+                <field name="recorded_by_id" optional="hide"/>
+                <field name="note" optional="hide"/>
+            </list>
+        </field>
+    </record>
+    <record id="view_road_measurement_search" model="ir.ui.view">
+        <field name="name">road.measurement.search</field>
+        <field name="model">road.measurement</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="site_id"/>
+                <field name="partner_id"/>
+                <field name="contract_id"/>
+                <filter name="g_site" string="Site" context="{'group_by': 'site_id'}"/>
+                <filter name="g_party" string="Party" context="{'group_by': 'partner_id'}"/>
+                <filter name="g_line" string="Item" context="{'group_by': 'contract_line_id'}"/>
+            </search>
+        </field>
+    </record>
+    <record id="action_road_measurement" model="ir.actions.act_window">
+        <field name="name">Measurement Book</field>
+        <field name="res_model">road.measurement</field>
+        <field name="view_mode">list</field>
+    </record>
+
+    <!-- Material -->
+    <record id="view_road_material_list" model="ir.ui.view">
+        <field name="name">road.material.issue.list</field>
+        <field name="model">road.material.issue</field>
+        <field name="arch" type="xml">
+            <list decoration-info="state == 'draft'" decoration-muted="state == 'cancel'">
+                <field name="name"/>
+                <field name="date"/>
+                <field name="site_id"/>
+                <field name="partner_id"/>
+                <field name="product_id"/>
+                <field name="qty"/>
+                <field name="uom_name"/>
+                <field name="rate" optional="show"/>
+                <field name="amount" sum="Total"/>
+                <field name="chargeable" optional="show"/>
+                <field name="recovered_bill_id" optional="show"/>
+                <field name="state" widget="badge"/>
+            </list>
+        </field>
+    </record>
+    <record id="view_road_material_form" model="ir.ui.view">
+        <field name="name">road.material.issue.form</field>
+        <field name="model">road.material.issue</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <button name="action_issue" type="object" string="Issue" class="btn-primary" invisible="state != 'draft'"/>
+                    <button name="action_cancel" type="object" string="Cancel" invisible="state != 'issued' or recovered_bill_id"/>
+                    <field name="state" widget="statusbar" statusbar_visible="draft,issued"/>
+                </header>
+                <sheet>
+                    <div class="oe_title"><h1><field name="name"/></h1></div>
+                    <group>
+                        <group>
+                            <field name="date" readonly="state != 'draft'"/>
+                            <field name="site_id" readonly="state != 'draft'"/>
+                            <field name="partner_id" readonly="state != 'draft'"/>
+                            <field name="contract_id" readonly="state != 'draft'"/>
+                            <field name="chargeable" readonly="state != 'draft'"/>
+                        </group>
+                        <group>
+                            <field name="product_id" readonly="state != 'draft'"/>
+                            <label for="qty"/>
+                            <div class="o_row"><field name="qty" readonly="state != 'draft'"/><field name="uom_name"/></div>
+                            <field name="rate" readonly="state != 'draft'"/>
+                            <field name="amount"/>
+                            <field name="challan_no"/>
+                            <field name="vehicle_no"/>
+                            <field name="recovered_bill_id" invisible="not recovered_bill_id"/>
+                        </group>
+                    </group>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+    <record id="view_road_material_search" model="ir.ui.view">
+        <field name="name">road.material.issue.search</field>
+        <field name="model">road.material.issue</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="site_id"/>
+                <field name="partner_id"/>
+                <field name="product_id"/>
+                <filter name="draft" string="Not issued" domain="[('state', '=', 'draft')]"/>
+                <filter name="chargeable" string="Chargeable, not recovered" domain="[('chargeable', '=', True), ('recovered_bill_id', '=', False), ('state', '=', 'issued')]"/>
+                <separator/>
+                <filter name="g_site" string="Site" context="{'group_by': 'site_id'}"/>
+                <filter name="g_party" string="Party" context="{'group_by': 'partner_id'}"/>
+                <filter name="g_product" string="Material" context="{'group_by': 'product_id'}"/>
+            </search>
+        </field>
+    </record>
+    <record id="action_road_material" model="ir.actions.act_window">
+        <field name="name">Material to Site</field>
+        <field name="res_model">road.material.issue</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+    <!-- Diesel and machine log -->
+    <record id="view_road_diesel_list" model="ir.ui.view">
+        <field name="name">road.diesel.log.list</field>
+        <field name="model">road.diesel.log</field>
+        <field name="arch" type="xml">
+            <list editable="top" decoration-danger="excess">
+                <field name="date"/>
+                <field name="site_id"/>
+                <field name="machine_id"/>
+                <field name="partner_id" optional="show"/>
+                <field name="contract_id" optional="hide"/>
+                <field name="meter_open"/>
+                <field name="meter_close"/>
+                <field name="hours" sum="Hours"/>
+                <field name="litres" sum="Litres"/>
+                <field name="rate" optional="hide"/>
+                <field name="lph"/>
+                <field name="norm"/>
+                <field name="amount" sum="Diesel" groups="ochre_aaa_construction.group_pm,ochre_aaa_construction.group_acc,ochre_aaa_construction.group_support"/>
+                <field name="hire_amount" sum="Hire" optional="show" groups="ochre_aaa_construction.group_pm,ochre_aaa_construction.group_acc,ochre_aaa_construction.group_support"/>
+                <field name="day_cost" sum="Total" groups="ochre_aaa_construction.group_pm,ochre_aaa_construction.group_acc,ochre_aaa_construction.group_support"/>
+                <field name="chargeable" optional="show"/>
+                <field name="excess" column_invisible="1"/>
+                <field name="note" optional="hide"/>
+            </list>
+        </field>
+    </record>
+    <record id="view_road_diesel_pivot" model="ir.ui.view">
+        <field name="name">road.diesel.log.pivot</field>
+        <field name="model">road.diesel.log</field>
+        <field name="arch" type="xml">
+            <pivot>
+                <field name="site_id" type="row"/>
+                <field name="date" interval="week" type="col"/>
+                <field name="litres" type="measure"/>
+                <field name="hours" type="measure"/>
+            </pivot>
+        </field>
+    </record>
+    <record id="view_road_diesel_search" model="ir.ui.view">
+        <field name="name">road.diesel.log.search</field>
+        <field name="model">road.diesel.log</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="site_id"/>
+                <field name="machine_id"/>
+                <field name="partner_id"/>
+                <filter name="excess" string="Above diesel norm" domain="[('excess', '=', True)]"/>
+                <filter name="chargeable" string="Chargeable, not recovered" domain="[('chargeable', '=', True), ('recovered_bill_id', '=', False)]"/>
+                <filter name="date" string="Date" date="date"/>
+                <separator/>
+                <filter name="g_site" string="Site" context="{'group_by': 'site_id'}"/>
+                <filter name="g_machine" string="Machine" context="{'group_by': 'machine_id'}"/>
+                <filter name="g_date" string="Day" context="{'group_by': 'date:day'}"/>
+            </search>
+        </field>
+    </record>
+    <record id="action_road_diesel" model="ir.actions.act_window">
+        <field name="name">Diesel and Machine Log</field>
+        <field name="res_model">road.diesel.log</field>
+        <field name="view_mode">list,pivot</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face"><img src="/ochre_aaa_construction/static/src/img/doozie-waving.png" style="height:120px" alt=""/></p>
+            <p>One line per machine per day: hour meter, diesel issued, and the party it worked for. The running cost of the site falls out of it.</p>
+        </field>
+    </record>
+
+    <!-- Labour muster -->
+    <record id="view_road_labour_list" model="ir.ui.view">
+        <field name="name">road.labour.log.list</field>
+        <field name="model">road.labour.log</field>
+        <field name="arch" type="xml">
+            <list editable="top">
+                <field name="date"/>
+                <field name="site_id"/>
+                <field name="partner_id"/>
+                <field name="contract_id" optional="hide"/>
+                <field name="category"/>
+                <field name="headcount" sum="Heads"/>
+                <field name="hours" sum="Man-hours"/>
+                <field name="rate_hour" optional="hide"/>
+                <field name="amount" sum="Own labour" optional="show" groups="ochre_aaa_construction.group_pm,ochre_aaa_construction.group_acc,ochre_aaa_construction.group_support"/>
+                <field name="note" optional="hide"/>
+            </list>
+        </field>
+    </record>
+    <record id="view_road_labour_pivot" model="ir.ui.view">
+        <field name="name">road.labour.log.pivot</field>
+        <field name="model">road.labour.log</field>
+        <field name="arch" type="xml">
+            <pivot>
+                <field name="partner_id" type="row"/>
+                <field name="date" interval="month" type="col"/>
+                <field name="hours" type="measure"/>
+            </pivot>
+        </field>
+    </record>
+    <record id="view_road_labour_search" model="ir.ui.view">
+        <field name="name">road.labour.log.search</field>
+        <field name="model">road.labour.log</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="site_id"/>
+                <field name="partner_id"/>
+                <filter name="own" string="Own labour" domain="[('partner_id', '=', False)]"/>
+                <filter name="date" string="Date" date="date"/>
+                <separator/>
+                <filter name="g_site" string="Site" context="{'group_by': 'site_id'}"/>
+                <filter name="g_party" string="Party" context="{'group_by': 'partner_id'}"/>
+            </search>
+        </field>
+    </record>
+    <record id="action_road_labour" model="ir.actions.act_window">
+        <field name="name">Labour Muster</field>
+        <field name="res_model">road.labour.log</field>
+        <field name="view_mode">list,pivot</field>
+    </record>
+
+    <!-- Advances and payments -->
+    <record id="view_road_advance_list" model="ir.ui.view">
+        <field name="name">road.advance.list</field>
+        <field name="model">road.advance</field>
+        <field name="arch" type="xml">
+            <list decoration-info="state == 'draft'" decoration-muted="state == 'cancel'">
+                <field name="name"/>
+                <field name="date"/>
+                <field name="kind"/>
+                <field name="site_id"/>
+                <field name="partner_id"/>
+                <field name="contract_id" optional="hide"/>
+                <field name="bill_id" optional="show"/>
+                <field name="mode"/>
+                <field name="reference" optional="show"/>
+                <field name="amount" sum="Total"/>
+                <field name="overridden" optional="hide"/>
+                <field name="state" widget="badge"/>
+            </list>
+        </field>
+    </record>
+    <record id="view_road_advance_form" model="ir.ui.view">
+        <field name="name">road.advance.form</field>
+        <field name="model">road.advance</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <button name="action_post" type="object" string="Post" class="btn-primary" invisible="state != 'draft'" groups="ochre_aaa_construction.group_acc"/>
+                    <button name="action_override" type="object" string="Director Override" invisible="state != 'draft'" groups="ochre_aaa_construction.group_director"/>
+                    <button name="action_cancel" type="object" string="Cancel" invisible="state != 'posted'" groups="ochre_aaa_construction.group_acc_head" confirm="Cancel this posted entry?"/>
+                    <field name="state" widget="statusbar" statusbar_visible="draft,posted"/>
+                </header>
+                <sheet>
+                    <div class="oe_title"><h1><field name="name"/></h1></div>
+                    <group>
+                        <group>
+                            <field name="kind" readonly="state != 'draft'"/>
+                            <field name="contract_id" readonly="state != 'draft'"/>
+                            <field name="site_id"/>
+                            <field name="partner_id"/>
+                            <field name="bill_id" invisible="kind != 'payment'" readonly="state != 'draft'"/>
+                        </group>
+                        <group>
+                            <field name="date" readonly="state != 'draft'"/>
+                            <field name="amount" readonly="state != 'draft'"/>
+                            <field name="mode" readonly="state != 'draft'"/>
+                            <field name="reference" readonly="state != 'draft'"/>
+                            <field name="purpose"/>
+                            <field name="posted_by_id" invisible="not posted_by_id"/>
+                            <field name="overridden" invisible="not overridden"/>
+                        </group>
+                    </group>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+    <record id="view_road_advance_search" model="ir.ui.view">
+        <field name="name">road.advance.search</field>
+        <field name="model">road.advance</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="partner_id"/>
+                <field name="site_id"/>
+                <field name="reference"/>
+                <filter name="advance" string="Advances" domain="[('kind', '=', 'advance')]"/>
+                <filter name="payment" string="Payments" domain="[('kind', '=', 'payment')]"/>
+                <filter name="draft" string="Draft" domain="[('state', '=', 'draft')]"/>
+                <separator/>
+                <filter name="g_party" string="Party" context="{'group_by': 'partner_id'}"/>
+                <filter name="g_site" string="Site" context="{'group_by': 'site_id'}"/>
+            </search>
+        </field>
+    </record>
+    <record id="action_road_advance" model="ir.actions.act_window">
+        <field name="name">Advances and Payments</field>
+        <field name="res_model">road.advance</field>
+        <field name="view_mode">list,form</field>
+    </record>
+</odoo>

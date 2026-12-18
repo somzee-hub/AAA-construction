@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+    <record id="wt_ew" model="road.work.type"><field name="code">EW</field><field name="name">Earthwork in cutting and filling</field><field name="uom">cum</field><field name="sequence">10</field></record>
+    <record id="wt_bw" model="road.work.type"><field name="code">BW</field><field name="name">Breast wall, random rubble masonry</field><field name="uom">cum</field><field name="sequence">20</field></record>
+    <record id="wt_rw" model="road.work.type"><field name="code">RW</field><field name="name">Retaining wall, RCC</field><field name="uom">cum</field><field name="sequence">30</field></record>
+    <record id="wt_cd" model="road.work.type"><field name="code">CD</field><field name="name">Cross drainage and culverts</field><field name="uom">nos</field><field name="sequence">40</field></record>
+    <record id="wt_sd" model="road.work.type"><field name="code">SD</field><field name="name">Side drain, lined</field><field name="uom">rmt</field><field name="sequence">50</field></record>
+    <record id="wt_gsb" model="road.work.type"><field name="code">GSB</field><field name="name">Granular sub-base</field><field name="uom">cum</field><field name="sequence">60</field></record>
+    <record id="wt_wmm" model="road.work.type"><field name="code">WMM</field><field name="name">Wet mix macadam</field><field name="uom">cum</field><field name="sequence">70</field></record>
+    <record id="wt_bt" model="road.work.type"><field name="code">BT</field><field name="name">Bituminous layer (DBM/BC/OGPC)</field><field name="uom">sqm</field><field name="sequence">80</field></record>
+    <record id="wt_pw" model="road.work.type"><field name="code">PW</field><field name="name">Plastic-waste modified bituminous surface</field><field name="uom">sqm</field><field name="sequence">90</field></record>
+    <record id="wt_bs" model="road.work.type"><field name="code">BS</field><field name="name">Bridge substructure</field><field name="uom">cum</field><field name="sequence">100</field></record>
+    <record id="wt_bss" model="road.work.type"><field name="code">BSS</field><field name="name">Bridge superstructure</field><field name="uom">cum</field><field name="sequence">110</field></record>
+    <record id="wt_cb" model="road.work.type"><field name="code">CB</field><field name="name">Crash barrier</field><field name="uom">rmt</field><field name="sequence">120</field></record>
+    <record id="wt_lb" model="road.work.type"><field name="code">LB</field><field name="name">Labour supply on hire</field><field name="uom">hrs</field><field name="sequence">130</field></record>
+</odoo>

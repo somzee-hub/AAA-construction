@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+    <record id="seq_site" model="ir.sequence"><field name="name">Site</field><field name="code">road.site</field><field name="prefix">S-</field><field name="padding">3</field></record>
+    <record id="seq_contract" model="ir.sequence"><field name="name">Work order</field><field name="code">road.contract</field><field name="prefix">WO/%(year)s/</field><field name="padding">4</field></record>
+    <record id="seq_bill" model="ir.sequence"><field name="name">RA bill</field><field name="code">road.bill</field><field name="prefix">RAB/%(year)s/</field><field name="padding">4</field></record>
+    <record id="seq_mat" model="ir.sequence"><field name="name">Material issue</field><field name="code">road.material.issue</field><field name="prefix">MI/%(year)s/</field><field name="padding">5</field></record>
+    <record id="seq_adv" model="ir.sequence"><field name="name">Advance</field><field name="code">road.advance</field><field name="prefix">ADV/%(year)s/</field><field name="padding">4</field></record>
+    <record id="seq_pay" model="ir.sequence"><field name="name">Payment</field><field name="code">road.payment</field><field name="prefix">PAY/%(year)s/</field><field name="padding">4</field></record>
+</odoo>
